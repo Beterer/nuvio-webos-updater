@@ -66,3 +66,25 @@ docker compose exec -T monitor cat /state/status.json
 Check the latest result and checkedAt time before relying on the verified entry. The state volume holds metadata only. The monitor has no TV access, no inbound ports and no notification service. It cannot determine which version is installed. Stop with `docker compose down` to retain the volume. The standalone Windows updater does not depend on this optional service.
 
 Run offline monitor tests with `python3 -m unittest discover -s tests -p test_monitor.py`.
+
+## Optional Linux installer
+
+The installer is separate from the release monitor. It runs once, on demand, and requires a **privately reachable TV already paired with the LG CLI on this Linux host**. A cloud server with only public Internet access cannot reach a TV on your home LAN by its private address. This tool provides no remote-control prompt, tunnel or scheduler. Keep the TV management port private.
+
+Run from the repository root with Python 3.10+, the Python cryptography package, dpkg-deb and Node.js 22.4+. The following verifies the latest package without connecting to a TV.
+
+```sh
+python3 tools/update_linux.py
+```
+
+For an approved live update install the LG CLI locally, use the tv profile and check the paired device. Keep your CLI config and the backup key outside the repository. Create a 32-byte random key once, accessible only to your user, and keep it for later decryption. Do not reuse a pairing key. The example uses an existing key and device.
+
+```sh
+npm install --prefix installer --ignore-scripts --no-audit --no-fund @webos-tools/cli@3.2.6
+installer/node_modules/.bin/ares-device -d lg-tv -i
+python3 tools/update_linux.py --device lg-tv --approve-version VERSION --key "$HOME/.config/nuvio/backup.key"
+```
+
+Replace VERSION with the exact verified tag. Approval for an older release will fail if GitHub has moved to a new one. Run only when the TV is available for testing. The script skips if the CLI reports a running app. That list may not reflect external inputs or all playback. It opens Nuvio for the pre-update settings snapshot, verifies the encrypted file before closing Nuvio, installs in place and checks the version, launch and settings. If a failure occurs, inspect the TV before retrying. No automatic recovery is attempted.
+
+Linux snapshots use AES-256-GCM and are separate from Windows DPAPI backups. Files in ~/.local/state/nuvio/backups contain the 12-byte nonce followed by ciphertext and authentication tag. The application ID is the associated data. Keep snapshots and keys private. Test offline with `python3 -m unittest discover -s tests -p test_linux.py`. The Linux update sequence has been simulated. Live hardware installation is unverified.

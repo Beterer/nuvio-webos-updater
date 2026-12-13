@@ -12,6 +12,8 @@ If `CONTEXT.local.md` exists in the repository root, read it at the start of the
 - `tools/check-release.py` independently validates the official IPK on Linux. Keep this check read-only.
 - `monitor/watch_release.py` runs the optional Linux release monitor. It tracks upstream metadata only. Keep the service independent of TV pairing, with no inbound ports. Run `python3 -m unittest discover -s tests -p test_monitor.py` offline to exercise the monitor.
 
+The optional Linux installer in `tools/update_linux.py` requires a separately paired device. Without --approve-version it only verifies a release. Keep it separate from the monitor and never use a real TV as a test fixture. Run `python3 -m unittest discover -s tests -p test_linux.py` with cryptography installed.
+
 ## Offline validation
 
 Run these commands at the repository root. The PowerShell tests require Windows and simulate the CLI and release endpoint.

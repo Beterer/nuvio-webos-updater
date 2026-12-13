@@ -13,7 +13,7 @@ APP = "space.nuvio.webos"
 LIMIT = 64 * 1024 * 1024
 
 
-def check():
+def verified_package():
     with urllib.request.urlopen(API, timeout=20) as response:
         release = json.load(response)
     tag = release["tag_name"]
@@ -41,7 +41,12 @@ def check():
         info = json.load(archive.extractfile(manifest))
     if (info["id"], info["version"], info["resolution"]) != (APP, tag, "1920x1080"):
         raise ValueError("Unexpected package manifest")
-    print(json.dumps({"id": APP, "version": tag, "asset": filename, "digest": digest}))
+    return {"id": APP, "version": tag, "asset": filename, "digest": digest}, data
+
+
+def check():
+    metadata, _ = verified_package()
+    print(json.dumps(metadata))
 
 
 if __name__ == "__main__":
