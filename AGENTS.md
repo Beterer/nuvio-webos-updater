@@ -1,0 +1,26 @@
+# Working on Nuvio webOS Updater
+
+This repository is standalone. The player source checkout is not required. The target is the official full-HD `space.nuvio.webos` app.
+
+## Entry points
+
+- `tools/Update-Nuvio.ps1` owns the Windows CLI workflow. Keep every CLI operation on the selected device, defaulting to `lg-tv`. Respect the existing backup path for compatibility.
+- `tools/nuvio-settings.mjs` uses the paired inspector. Its capture output is private and belongs only in the updater pipe. Keep the allowlist narrow and exclude session tokens.
+- `tools/compare.mjs` compares groups without emitting values. Keep schema additions distinct from missing or modified fields.
+- `tools/check-release.py` independently validates the official IPK on Linux. Keep this check read-only.
+
+## Offline validation
+
+Run these commands at the repository root. The PowerShell tests require Windows and simulate the CLI and release endpoint.
+
+```powershell
+node --check tools/nuvio-settings.mjs
+node --test tests/compare.test.mjs
+pwsh -NoProfile -File tests/update.ps1
+```
+
+Use synthetic fixtures only. Do not exercise a live TV, install a release, schedule a task or change a server as a side effect of development tests. For an explicitly requested live update, follow README.md. Verify the app ID, version, launch and preference comparison separately. Launch alone does not verify playback.
+
+## Release and privacy safeguards
+
+Preserve the stable release and checksum checks, verified encrypted backup before closing the player, and in-place installation. Never uninstall as a fallback. Avoid automatic overwrites when settings differ. Keep credentials, connection details, backups, logs, pairing files and device-specific configuration outside Git. Review the staged diff and filenames before publishing. Report limitations of any checks that could not be run.

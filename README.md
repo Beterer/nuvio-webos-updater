@@ -1,0 +1,51 @@
+# Nuvio webOS Updater
+
+An independent Windows utility for updating the full-HD [Nuvio TV webOS app](https://github.com/NuvioMedia/NuvioTVSmart) in place. It saves selected settings before installation and reports what changed after launch.
+
+## Quick start
+
+Use Windows with PowerShell 7.2+, Node.js 22.4+ and the globally installed LG webOS CLI. The TV needs an active [Developer Mode session](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app), a working CLI pairing and a signed-in Nuvio installation with an active profile. Keep the same profile selected throughout.
+
+From the repository root in PowerShell, check your saved pairing and take a backup first. Substitute your CLI device name for `lg-tv` if needed.
+
+```powershell
+ares-config --profile-details
+ares-device -i -d lg-tv
+./tools/Update-Nuvio.ps1 -Device lg-tv -BackupOnly
+```
+
+The profile should be `tv`. When playback can be interrupted, run the updater.
+
+```powershell
+./tools/Update-Nuvio.ps1 -Device lg-tv
+```
+
+If the installed version is current, the updater exits before opening the player. Otherwise it downloads the latest stable full-HD IPK, checks its SHA-256 against the publisher's GitHub release digest, captures preferences through the paired inspector and verifies that the encrypted backup can be decrypted. It then closes Nuvio, installs in place without uninstalling, checks the installed version, launches the app and compares settings.
+
+## Review a backup
+
+```powershell
+$backup = Get-ChildItem "$env:LOCALAPPDATA/NuvioTVSmart/Backups/lg-tv-*.dpapi" |
+    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+./tools/Update-Nuvio.ps1 -Device lg-tv -CompareBackup $backup.FullName
+```
+
+Check `sameProfile` and `signedIn` before interpreting the results. The report lists groups by name.
+
+| Field | Meaning |
+| --- | --- |
+| missing | A previously saved group was absent. |
+| changed | An existing value changed or a field disappeared. |
+| extended | New fields appeared without changing existing settings. |
+| metadataOnly | Only update timestamps changed. |
+
+If startup sync is still running, repeat the comparison after it settles. A new release may intentionally migrate old defaults. The tool never automatically writes old values over a newer schema.
+
+## Privacy and limits
+
+- Backups use Windows DPAPI for the current Windows user. Keep them private. Provider settings and add-on URLs can contain credentials. Do not upload backups, raw inspector output or CLI configuration.
+- The allowlist excludes login tokens, viewing history, library data, caches and IndexedDB. A settings snapshot cannot recover your account. There is no automatic restore or rollback.
+- This is an on-demand tool. It does not configure a scheduled task, background service or remote management access.
+- On Linux, `python3 tools/check-release.py` checks the stable release digest and package manifest with Python 3.9+ and `dpkg-deb`. This check never contacts a TV.
+
+See [AGENTS.md](AGENTS.md) for offline checks and contribution guidance.
