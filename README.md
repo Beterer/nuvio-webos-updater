@@ -45,7 +45,24 @@ If startup sync is still running, repeat the comparison after it settles. A new 
 
 - Backups use Windows DPAPI for the current Windows user. Keep them private. Provider settings and add-on URLs can contain credentials. Do not upload backups, raw inspector output or CLI configuration.
 - The allowlist excludes login tokens, viewing history, library data, caches and IndexedDB. A settings snapshot cannot recover your account. There is no automatic restore or rollback.
-- This is an on-demand tool. It does not configure a scheduled task, background service or remote management access.
+- The Windows updater runs on demand. It configures no scheduled tasks or remote access.
 - On Linux, `python3 tools/check-release.py` checks the stable release digest and package manifest with Python 3.9+ and `dpkg-deb`. This check never contacts a TV.
 
 See [AGENTS.md](AGENTS.md) for offline checks and contribution guidance.
+
+## Optional Linux release monitor
+
+The monitor checks GitHub every six hours, including once at startup. For a new release it runs the full package verification described above. An unchanged tag and digest reuse the previous verification. A failure keeps the last known verified metadata, marks the check failed and retries in 30 minutes. A different checksum under the same tag or a version regression requires review.
+
+Run these commands from the repository root with recent Docker Compose.
+
+```sh
+docker compose up --build -d --wait
+docker compose ps
+docker compose logs --tail 10 monitor
+docker compose exec -T monitor cat /state/status.json
+```
+
+Check the latest result and checkedAt time before relying on the verified entry. The state volume holds metadata only. The monitor has no TV access, no inbound ports and no notification service. It cannot determine which version is installed. Stop with `docker compose down` to retain the volume. The standalone Windows updater does not depend on this optional service.
+
+Run offline monitor tests with `python3 -m unittest discover -s tests -p test_monitor.py`.

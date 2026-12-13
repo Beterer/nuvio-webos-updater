@@ -1,0 +1,6 @@
+*
+!tools/
+!tools/check-release.py
+!monitor/
+!monitor/Dockerfile
+!monitor/watch_release.py

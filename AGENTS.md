@@ -10,6 +10,7 @@ If `CONTEXT.local.md` exists in the repository root, read it at the start of the
 - `tools/nuvio-settings.mjs` uses the paired inspector. Its capture output is private and belongs only in the updater pipe. Keep the allowlist narrow and exclude session tokens.
 - `tools/compare.mjs` compares groups without emitting values. Keep schema additions distinct from missing or modified fields.
 - `tools/check-release.py` independently validates the official IPK on Linux. Keep this check read-only.
+- `monitor/watch_release.py` runs the optional Linux release monitor. It tracks upstream metadata only. Keep the service independent of TV pairing, with no inbound ports. Run `python3 -m unittest discover -s tests -p test_monitor.py` offline to exercise the monitor.
 
 ## Offline validation
 
