@@ -2,6 +2,8 @@
 
 This repository is standalone. The player source checkout is not required. The target is the official full-HD `space.nuvio.webos` app.
 
+If `CONTEXT.local.md` exists in the repository root, read it at the start of the session for local setup, prior tests and open issues. It is optional and Git-ignored. Keep its contents private. Verify time-sensitive details before acting.
+
 ## Entry points
 
 - `tools/Update-Nuvio.ps1` owns the Windows CLI workflow. Keep every CLI operation on the selected device, defaulting to `lg-tv`. Respect the existing backup path for compatibility.
