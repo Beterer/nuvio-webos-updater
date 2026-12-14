@@ -2,6 +2,8 @@
 
 This app checks the official Nuvio TV GitHub releases directly on Wi-Fi. It uses the LG TV Developer Mode pairing on the phone. No PC task or VPS connection is used after USB setup. Keep Developer Mode active and the TV address stable. If the TV gets a new address or pairing key the phone will fail closed.
 
+For a missed update or an error, start with the [troubleshooting guide](TROUBLESHOOTING.md). It includes read-only checks and recovery steps that preserve pairing and backups.
+
 ## Before use
 
 - Requires Android 15 or newer, a full-HD installation of `space.nuvio.webos`, and an active signed-in Nuvio profile. The phone must be able to reach the TV over Wi-Fi.

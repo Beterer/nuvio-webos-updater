@@ -6,6 +6,8 @@ Independent Android, Windows and Linux tools for updating the full-HD [Nuvio TV 
 
 The [Android app](android/README.md) runs directly on a paired phone over Wi-Fi. It checks stable releases, verifies the official IPK, backs up preferences using Android Keystore and installs in place. It can briefly interrupt HDMI viewing. The phone needs one-time USB setup using a paired Windows PC. See the [Android instructions](android/README.md) for limitations and build steps.
 
+[Troubleshoot Android updates](android/TROUBLESHOOTING.md) before retrying. From PowerShell, `./tools/Get-UpdaterStatus.ps1 -Phone -TV -Release` checks the USB phone, paired TV and release metadata without starting an update.
+
 ## Windows quick start
 
 Use Windows with PowerShell 7.2+, Node.js 22.4+ and the globally installed LG webOS CLI. The TV needs an active [Developer Mode session](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app), a working CLI pairing and a signed-in Nuvio installation with an active profile. Keep the same profile selected throughout.
