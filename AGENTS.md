@@ -14,6 +14,12 @@ If `CONTEXT.local.md` exists in the repository root, read it at the start of the
 
 The optional Linux installer in `tools/update_linux.py` requires a separately paired device. Without --approve-version it only verifies a release. Keep it separate from the monitor and never use a real TV as a test fixture. Run `python3 -m unittest discover -s tests -p test_linux.py` with cryptography installed.
 
+## Android
+
+See `android/README.md`. The app uses a persisted Wi-Fi job and a separate pending-release retry. Use the same release signing identity for upgrades. Never commit signing material, private credentials, generated test packages or local device logs. Keep USB enrollment encrypted and TV host verification enabled. Prevent unattended installation if the TV reports a running app or if backup validation fails. Keep any credentials and OTA scheduling separate from the public VPS release monitor.
+
+Run `./gradlew.bat :app:testReleaseUnitTest :app:assembleRelease` from android for offline application checks with a populated Gradle cache. Instrumentation is opt-in. Check job registration and player state independently. A completed Android job may reflect an offline TV. When using disposable fixtures verify the ID is unused and clean up both test packages afterwards.
+
 ## Offline validation
 
 Run these commands at the repository root. The PowerShell tests require Windows and simulate the CLI and release endpoint.
